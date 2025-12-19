@@ -1,0 +1,193 @@
+/* Modern Theme Toggle Button */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-primary);
+  border-radius: var(--radius-full);
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  min-width: 80px;
+  justify-content: center;
+}
+
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: var(--transition-normal);
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.theme-toggle:hover::before {
+  opacity: 0.1;
+}
+
+.theme-toggle:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.theme-toggle:disabled:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Theme Toggle Icon Container */
+.theme-toggle-icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon Animations */
+.sun-icon,
+.moon-icon {
+  position: absolute;
+  transition: var(--transition-normal);
+  color: var(--text-secondary);
+}
+
+.sun-icon.active {
+  color: var(--warning-color);
+  transform: rotate(0deg) scale(1);
+}
+
+.moon-icon {
+  transform: rotate(-180deg) scale(0);
+}
+
+.moon-icon.active {
+  color: var(--primary-color);
+  transform: rotate(0deg) scale(1);
+}
+
+.sun-icon {
+  transform: rotate(0deg) scale(1);
+}
+
+.sun-icon:not(.active) {
+  transform: rotate(180deg) scale(0);
+}
+
+/* Theme Toggle Text */
+.theme-toggle-text {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: var(--transition-normal);
+  position: relative;
+  z-index: 1;
+}
+
+.theme-toggle:hover .theme-toggle-text {
+  color: var(--text-primary);
+}
+
+/* Animation for theme switching */
+.theme-toggle.switching {
+  pointer-events: none;
+}
+
+.theme-toggle.switching .sun-icon,
+.theme-toggle.switching .moon-icon {
+  animation: iconFlip 0.5s ease-in-out;
+}
+
+@keyframes iconFlip {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  50% {
+    transform: rotateY(90deg) scale(0.8);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .theme-toggle {
+    min-width: 60px;
+    padding: var(--space-xs) var(--space-sm);
+  }
+  
+  .theme-toggle-text {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+  
+  .theme-toggle-icon {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .sun-icon,
+  .moon-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Dark theme specific adjustments */
+[data-theme="dark"] .theme-toggle {
+  background: var(--bg-secondary);
+}
+
+/* Light theme specific adjustments */
+[data-theme="light"] .theme-toggle {
+  background: var(--bg-secondary);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .theme-toggle {
+    border-width: 3px;
+  }
+  
+  .theme-toggle:hover {
+    border-width: 3px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .sun-icon,
+  .moon-icon,
+  .theme-toggle-text {
+    transition: none;
+  }
+  
+  .theme-toggle.switching .sun-icon,
+  .theme-toggle.switching .moon-icon {
+    animation: none;
+  }
+}

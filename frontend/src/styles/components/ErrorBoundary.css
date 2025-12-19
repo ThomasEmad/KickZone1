@@ -1,0 +1,104 @@
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 50vh;
+  padding: var(--space-xl);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.error-boundary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gradient-overlay);
+  opacity: 0;
+  transition: var(--transition-normal);
+}
+
+.error-boundary:hover::before {
+  opacity: 1;
+}
+
+.error-boundary h1 {
+  color: var(--danger-color);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+}
+
+.error-boundary p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  margin-bottom: var(--space-lg);
+  max-width: 500px;
+}
+
+.error-boundary button {
+  background: var(--gradient-primary);
+  color: var(--text-inverse);
+  padding: var(--space-md) var(--space-2xl);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;
+}
+
+.error-boundary button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.error-boundary button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+  filter: brightness(1.1);
+}
+
+.error-boundary button:hover::before {
+  left: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .error-boundary {
+    min-height: 40vh;
+    padding: var(--space-lg);
+    margin: var(--space-md);
+  }
+  
+  .error-boundary h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .error-boundary p {
+    font-size: var(--font-size-base);
+  }
+  
+  .error-boundary button {
+    width: 100%;
+    padding: var(--space-md);
+  }
+}

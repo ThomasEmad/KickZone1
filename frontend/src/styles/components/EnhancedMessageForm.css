@@ -1,0 +1,398 @@
+.enhanced-message-form {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
+}
+
+.enhanced-message-form h3 {
+  margin: 0 0 24px 0;
+  color: #333;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #555;
+  font-size: 14px;
+}
+
+.message-type-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+  justify-content: center;
+}
+
+.type-option:hover {
+  border-color: #007bff;
+  background-color: #f8f9fa;
+}
+
+.type-option.active {
+  border-color: #007bff;
+  background-color: #e3f2fd;
+  color: #007bff;
+}
+
+.type-option input[type="radio"] {
+  display: none;
+}
+
+.selected-recipient,
+.selected-recipients {
+  background: #f8f9fa;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.recipients-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #333;
+}
+
+.recipients-count {
+  background: #007bff;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.group-name {
+  color: #666;
+  font-size: 14px;
+}
+
+.recipient-selector {
+  display: flex;
+  justify-content: center;
+}
+
+.select-recipients-btn {
+  padding: 12px 24px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.select-recipients-btn:hover {
+  background: #0056b3;
+}
+
+.user-directory-modal {
+  position: relative;
+  margin-top: 12px;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.close-directory-btn,
+.create-group-btn {
+  padding: 8px 16px;
+  margin: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.2s;
+}
+
+.close-directory-btn {
+  background: #6c757d;
+  color: white;
+}
+
+.close-directory-btn:hover {
+  background: #5a6268;
+}
+
+.create-group-btn {
+  background: #28a745;
+  color: white;
+  margin-left: 4px;
+}
+
+.create-group-btn:hover {
+  background: #218838;
+}
+
+.group-name-input {
+  margin-top: 8px;
+}
+
+.group-name-field {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.group-name-field:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.recipient-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.recipient-type {
+  background: #e9ecef;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #666;
+  margin-left: 8px;
+}
+
+.online-indicator {
+  width: 8px;
+  height: 8px;
+  background: #28a745;
+  border-radius: 50%;
+  margin-left: 8px;
+  display: inline-block;
+}
+
+.remove-recipient {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.remove-recipient:hover {
+  background: #c82333;
+}
+
+.recipients-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipient-tag {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 16px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.message-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.message-textarea:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.message-textarea:disabled {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+.character-count {
+  text-align: right;
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px 24px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  margin-top: 16px;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #0056b3;
+}
+
+.submit-button:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error-message {
+  padding: 12px;
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .enhanced-message-form {
+    padding: 16px;
+    margin: 16px;
+  }
+  
+  .message-type-selector {
+    flex-direction: column;
+  }
+  
+  .type-option {
+    justify-content: flex-start;
+  }
+  
+  .recipients-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .recipients-list {
+    flex-direction: column;
+  }
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .enhanced-message-form {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+  }
+  
+  .enhanced-message-form h3 {
+    color: #e2e8f0;
+  }
+  
+  .form-group label {
+    color: #cbd5e0;
+  }
+  
+  .type-option {
+    border-color: #4a5568;
+    color: #cbd5e0;
+  }
+  
+  .type-option:hover {
+    background: #4a5568;
+  }
+  
+  .type-option.active {
+    background: #2c5282;
+    color: #90cdf4;
+    border-color: #63b3ed;
+  }
+  
+  .selected-recipient,
+  .selected-recipients {
+    background: #4a5568;
+    border-color: #718096;
+  }
+  
+  .recipient-name,
+  .recipients-header {
+    color: #e2e8f0;
+  }
+  
+  .recipient-type {
+    background: #718096;
+    color: #cbd5e0;
+  }
+  
+  .recipient-tag {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #cbd5e0;
+  }
+  
+  .group-name-field {
+    background: #4a5568;
+    border-color: #718096;
+    color: #e2e8f0;
+  }
+  
+  .message-textarea {
+    background: #4a5568;
+    border-color: #718096;
+    color: #e2e8f0;
+  }
+  
+  .message-textarea:focus {
+    border-color: #63b3ed;
+  }
+  
+  .character-count {
+    color: #a0aec0;
+  }
+}

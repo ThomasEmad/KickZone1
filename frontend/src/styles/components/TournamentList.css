@@ -1,0 +1,31 @@
+.tournament-list-header {
+  margin-bottom: var(--space-xl);
+}
+
+.tournament-list-header h1 {
+  color: var(--text-primary);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.tournament-list {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+}
+
+@media (max-width: 768px) {
+  .tournament-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+  
+  .tournament-list-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+}

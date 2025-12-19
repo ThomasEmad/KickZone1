@@ -1,0 +1,21 @@
+.messages-page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  padding: var(--space-xl) 0;
+}
+
+.messages-page .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+@media (max-width: 768px) {
+  .messages-page {
+    padding: var(--space-md) 0;
+  }
+  
+  .messages-page .container {
+    padding: 0 var(--space-md);
+  }
+}

@@ -1,0 +1,406 @@
+.pitch-detail {
+  padding: var(--space-2xl) 0;
+  background: var(--bg-primary);
+  min-height: 100vh;
+  position: relative;
+}
+
+.pitch-detail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(var(--primary-rgb), 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(var(--secondary-rgb), 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(var(--accent-rgb), 0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.pitch-detail-header {
+  display: flex;
+  gap: var(--space-2xl);
+  margin-bottom: var(--space-2xl);
+  position: relative;
+  z-index: 1;
+}
+
+.pitch-detail-image {
+  width: 100%;
+  max-width: 400px;
+  height: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.pitch-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: var(--transition-normal);
+}
+
+.pitch-detail-image:hover img {
+  transform: scale(1.05);
+}
+
+.pitch-detail-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--gradient-surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+.pitch-detail-info {
+  flex: 1;
+  padding: var(--space-lg);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.pitch-detail-info::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gradient-overlay);
+}
+
+.pitch-detail h1 {
+  margin-bottom: var(--space-sm);
+  color: var(--text-primary);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pitch-location {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  margin-bottom: var(--space-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.pitch-details {
+  margin-bottom: var(--space-lg);
+  padding: var(--space-sm);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.pitch-detail-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+  padding: var(--space-xs) 0;
+}
+
+.pitch-detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.detail-label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.detail-value {
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+}
+
+/* Professional Booking Buttons */
+.book-now-button,
+.check-availability-button {
+  background: var(--gradient-primary);
+  color: var(--text-inverse);
+  padding: var(--space-md) var(--space-xl);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  transition: var(--transition-normal);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  text-align: center;
+  min-width: 160px;
+}
+
+.book-now-button::before,
+.check-availability-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.book-now-button:hover,
+.check-availability-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+  filter: brightness(1.1);
+}
+
+.book-now-button:hover::before,
+.check-availability-button:hover::before {
+  left: 100%;
+}
+
+.pitch-detail-tabs {
+  display: flex;
+  margin-bottom: var(--space-xl);
+  border-bottom: 2px solid var(--border-primary);
+  position: relative;
+  z-index: 1;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  padding: var(--space-md) var(--space-xl);
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  border-bottom: 3px solid transparent;
+  transition: var(--transition-normal);
+  position: relative;
+}
+
+.tab-button:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.tab-button.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background: var(--bg-secondary);
+}
+
+.pitch-detail-content {
+  padding: var(--space-xl) 0;
+  position: relative;
+  z-index: 1;
+}
+
+.pitch-details-content,
+.pitch-availability-content,
+.pitch-reviews-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.pitch-details-content h2,
+.pitch-availability-content h2,
+.pitch-reviews-content h2 {
+  color: var(--text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin-bottom: var(--space-lg);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pitch-details-content p,
+.pitch-availability-content p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: var(--font-size-base);
+}
+
+.booking-success {
+  background: rgba(var(--success-rgb), 0.1);
+  border: 1px solid rgba(var(--success-rgb), 0.3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  color: var(--success-color);
+  margin-bottom: var(--space-lg);
+}
+
+.booking-success h2 {
+  margin-bottom: var(--space-md);
+  color: var(--success-color);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.booking-details p {
+  margin-bottom: var(--space-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.booking-note {
+  margin-top: var(--space-md);
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Modern Modal System */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: var(--z-modal);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-2xl);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: scaleIn 0.3s ease-out;
+  backdrop-filter: blur(12px);
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gradient-overlay);
+}
+
+.close-button {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition-fast);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+.close-button:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  transform: rotate(90deg);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .pitch-detail {
+    padding: var(--space-lg) 0;
+  }
+  
+  .pitch-detail-header {
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+  
+  .pitch-detail-image {
+    max-width: 100%;
+    height: 250px;
+  }
+  
+  .pitch-detail-info {
+    padding: var(--space-md);
+  }
+  
+  .pitch-detail h1 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .pitch-detail-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .pitch-detail-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .tab-button {
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+  
+  .pitch-details-content,
+  .pitch-availability-content,
+  .pitch-reviews-content {
+    padding: var(--space-lg);
+  }
+  
+  .book-now-button,
+  .check-availability-button {
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (max-width: 480px) {
+  .pitch-detail {
+    padding: var(--space-md) 0;
+  }
+  
+  .pitch-detail-image {
+    height: 200px;
+  }
+  
+  .modal-content {
+    padding: var(--space-lg);
+    margin: var(--space-md);
+  }
+}

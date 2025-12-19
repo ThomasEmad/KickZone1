@@ -1,0 +1,94 @@
+.pitch-list-header {
+  margin-bottom: var(--space-xl);
+}
+
+.pitch-list-header h1 {
+  color: var(--text-primary);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.location-toggle {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  font-weight: 500;
+  margin-bottom: var(--space-lg);
+  display: inline-block;
+}
+
+.location-toggle:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-accent);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.location-toggle.active {
+  background: var(--gradient-primary);
+  color: var(--text-inverse);
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.location-toggle.active:hover {
+  filter: brightness(1.1);
+}
+
+.location-error {
+  background: rgba(var(--danger-rgb), 0.1);
+  color: var(--danger-color);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-lg);
+  backdrop-filter: blur(8px);
+  font-size: var(--font-size-sm);
+}
+
+.pitch-list {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+}
+
+.no-pitches {
+  text-align: center;
+  padding: var(--space-2xl) 0;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-lg);
+}
+
+@media (max-width: 768px) {
+  .pitch-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+  
+  .pitch-list-header h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .location-toggle {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .no-pitches {
+    padding: var(--space-lg) var(--space-md);
+    margin: var(--space-md);
+  }
+}
