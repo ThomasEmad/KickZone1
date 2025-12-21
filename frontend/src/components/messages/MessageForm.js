@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { messageService } from '../../services/messageService';
 import { userService } from '../../services/userService';
 import { useAuth } from '../../context/AuthContext';
+import EnhancedErrorDisplay from '../common/EnhancedErrorDisplay';
+import { validateRequired, validateMessageContent } from '../../utils/validators';
 import '../../styles/components/MessageForm.css';
 
 const MessageForm = ({ onMessageSend }) => {
@@ -14,8 +16,9 @@ const MessageForm = ({ onMessageSend }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [validationErrors, setValidationErrors] = useState({});
 
   // Fetch users on component mount
   useEffect(() => {
@@ -85,6 +88,44 @@ const MessageForm = ({ onMessageSend }) => {
       ...formData,
       [name]: value
     });
+    
+    // Clear error when user starts typing
+    if (error) setError(null);
+    
+    // Real-time validation
+    const fieldError = validateField(name, value);
+    setValidationErrors(prev => ({
+      ...prev,
+      [name]: fieldError
+    }));
+  };
+
+  // Validation functions
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'recipient_id':
+        if (!value) {
+          return 'Please select a recipient';
+        }
+        return '';
+      case 'content':
+        if (!value.trim()) {
+          return 'Message content is required';
+        }
+        if (!validateMessageContent(value)) {
+          return 'Message must be between 1 and 1000 characters';
+        }
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  const isFormValid = () => {
+    const recipientError = validateField('recipient_id', formData.recipient_id);
+    const contentError = validateField('content', formData.content);
+    
+    return !recipientError && !contentError && formData.recipient_id && formData.content.trim();
   };
 
   const handleSearchChange = (e) => {
@@ -112,7 +153,21 @@ const MessageForm = ({ onMessageSend }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    setError('');
+    setError(null);
+
+    // Final validation check
+    if (!isFormValid()) {
+      setError({
+        type: 'validation',
+        message: 'Please fix the validation errors below',
+        code: 'FORM_VALIDATION_ERROR',
+        details: Object.entries(validationErrors)
+          .filter(([field, error]) => error)
+          .map(([field, error]) => ({ field, message: error }))
+      });
+      setSubmitting(false);
+      return;
+    }
 
     try {
       let messageData = { ...formData };
@@ -135,13 +190,103 @@ const MessageForm = ({ onMessageSend }) => {
           onMessageSend(result.data);
         }
       } else {
-        setError(result.error || 'Failed to send message');
+        // Parse the error response from backend
+        const errorData = parseBackendError(result.error || result);
+        setError(errorData);
       }
     } catch (err) {
-      setError('An unexpected error occurred');
+      // Handle network or unexpected errors
+      const errorData = parseNetworkError(err);
+      setError(errorData);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Parse backend API errors
+  const parseBackendError = (errorResponse) => {
+    if (errorResponse.response && errorResponse.response.data) {
+      const data = errorResponse.response.data;
+      
+      // Handle Django REST framework error format
+      if (data.error) {
+        return {
+          type: getErrorType(data.error.code),
+          code: data.error.code,
+          message: data.error.message,
+          field: data.error.field,
+          details: data.error.details || [],
+          retry_after: data.error.retry_after
+        };
+      }
+      
+      // Handle field validation errors
+      if (data.recipient_id || data.content) {
+        const fieldErrors = [];
+        Object.entries(data).forEach(([field, messages]) => {
+          if (Array.isArray(messages)) {
+            messages.forEach(msg => {
+              fieldErrors.push({ field, message: msg });
+            });
+          }
+        });
+        
+        return {
+          type: 'validation',
+          code: 'FIELD_VALIDATION_ERROR',
+          message: 'Please fix the following errors:',
+          details: fieldErrors
+        };
+      }
+    }
+    
+    // Fallback for unknown error format
+    return {
+      type: 'validation',
+      code: 'MESSAGE_ERROR',
+      message: 'Failed to send message. Please try again.',
+      details: [{
+        field: 'general',
+        message: 'Unable to send message'
+      }]
+    };
+  };
+
+  // Parse network errors
+  const parseNetworkError = (error) => {
+    if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
+      return {
+        type: 'network',
+        code: 'NETWORK_ERROR',
+        message: 'Unable to connect to the server. Please check your internet connection and try again.'
+      };
+    }
+    
+    return {
+      type: 'network',
+      code: 'UNKNOWN_ERROR',
+      message: 'An unexpected error occurred. Please try again.',
+      details: [{
+        field: 'general',
+        message: error.message || 'Please check your internet connection'
+      }]
+    };
+  };
+
+  // Determine error type based on error code
+  const getErrorType = (errorCode) => {
+    const errorTypeMap = {
+      'VALIDATION_ERROR': 'validation',
+      'SECURITY_VIOLATION': 'security',
+      'BUSINESS_RULE_VIOLATION': 'business',
+      'RATE_LIMIT_EXCEEDED': 'rateLimit',
+      'PERMISSION_DENIED': 'permission',
+      'AUTHENTICATION_REQUIRED': 'security',
+      'RECIPIENT_NOT_FOUND': 'validation',
+      'MESSAGE_TOO_LONG': 'validation'
+    };
+    
+    return errorTypeMap[errorCode] || 'validation';
   };
 
   if (loading) {
@@ -157,7 +302,17 @@ const MessageForm = ({ onMessageSend }) => {
     <div className="message-form">
       <h2>Compose Message</h2>
       
-      {error && <div className="error-message">{error}</div>}
+      {error && (
+        <EnhancedErrorDisplay
+          error={error}
+          type={error.type || 'validation'}
+          onDismiss={() => setError(null)}
+          retryAction={error.type === 'network' ? () => {
+            setError(null);
+            setTimeout(() => handleSubmit(new Event('submit')), 100);
+          } : null}
+        />
+      )}
       
       <form onSubmit={handleSubmit}>
         <div className="form-group">
@@ -179,8 +334,8 @@ const MessageForm = ({ onMessageSend }) => {
             name="recipient_id"
             value={formData.recipient_id}
             onChange={handleChange}
+            className={validationErrors.recipient_id ? 'error recipient-select' : 'recipient-select'}
             required
-            className="recipient-select"
           >
             <option value="">Select a recipient</option>
             <option value="support">Support</option>

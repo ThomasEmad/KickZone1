@@ -1,12 +1,12 @@
 .tournament-detail-page {
-  padding: var(--space-xl) 0;
+  padding: var(--space-2xl) 0;
   background: var(--bg-primary);
   min-height: 100vh;
   position: relative;
-  max-width: 1200px;
+  max-width: 1800px;
   margin: 0 auto;
-  padding-left: var(--space-lg);
-  padding-right: var(--space-lg);
+  padding-left: var(--space-xl);
+  padding-right: var(--space-xl);
 }
 
 .tournament-detail-page::before {
@@ -23,7 +23,31 @@
   pointer-events: none;
 }
 
+/* Large screen optimizations */
+@media (min-width: 1920px) {
+  .tournament-detail-page {
+    max-width: 2000px;
+    padding: var(--space-3xl) 0;
+    padding-left: var(--space-2xl);
+    padding-right: var(--space-2xl);
+  }
+}
+
+@media (min-width: 2560px) {
+  .tournament-detail-page {
+    max-width: 2400px;
+    padding: calc(var(--space-3xl) + var(--space-lg)) 0;
+  }
+}
+
 /* Responsive Design */
+@media (max-width: 1200px) {
+  .tournament-detail-page {
+    padding-left: var(--space-lg);
+    padding-right: var(--space-lg);
+  }
+}
+
 @media (max-width: 768px) {
   .tournament-detail-page {
     padding: var(--space-lg) 0;

@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { bookingService } from '../../services/bookingService';
 import '../../styles/components/BookingCard.css';
 
-const BookingCard = ({ booking }) => {
+const BookingCard = ({ booking, onCancel }) => {
   const { user } = useAuth();
+  const [isCancelling, setIsCancelling] = useState(false);
   
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
@@ -36,7 +37,7 @@ const BookingCard = ({ booking }) => {
 
   const canCancel = () => {
     return (
-      booking.status === 'confirmed' && 
+      ['pending', 'confirmed'].includes(booking.status) && 
       (user.id === booking.player.id || user.id === booking.pitch.owner.id)
     );
   };
@@ -46,16 +47,30 @@ const BookingCard = ({ booking }) => {
       try {
         const result = await bookingService.cancelBooking(booking.id);
         if (result.success) {
-          // In a real app, you would update the state or refresh the bookings
+          // Call the onCancel callback to notify parent component
+          if (onCancel) {
+            onCancel(booking.id);
+          }
+          // Show success message
           alert('Booking cancelled successfully');
-          window.location.reload();
+          return true;
         } else {
-          alert(result.error || 'Failed to cancel booking');
+          // Handle different types of errors
+          const errorMessage = result.error || 'Failed to cancel booking';
+          if (errorMessage.includes('Cannot cancel') || errorMessage.includes('already cancelled')) {
+            alert('This booking has already been cancelled.');
+          } else {
+            alert(`Error: ${errorMessage}`);
+          }
+          return false;
         }
       } catch (err) {
-        alert('An error occurred while cancelling the booking');
+        console.error('Cancellation error:', err);
+        alert('An unexpected error occurred while cancelling the booking. Please try again.');
+        return false;
       }
     }
+    return false;
   };
 
   return (
@@ -98,8 +113,9 @@ const BookingCard = ({ booking }) => {
           <button 
             className="cancel-button"
             onClick={handleCancel}
+            disabled={isCancelling}
           >
-            Cancel
+            {isCancelling ? 'Cancelling...' : 'Cancel'}
           </button>
         )}
       </div>

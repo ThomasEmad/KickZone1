@@ -182,20 +182,6 @@ const EnhancedMessageList = () => {
       <div className="message-list-header">
         <h1>Messages</h1>
         
-        <div className="view-selector">
-          <button 
-            className={`view-button ${view === 'messages' ? 'active' : ''}`}
-            onClick={() => handleViewChange('messages')}
-          >
-            Direct Messages
-          </button>
-          <button 
-            className={`view-button ${view === 'groups' ? 'active' : ''}`}
-            onClick={() => handleViewChange('groups')}
-          >
-            Group Messages ({groups.length})
-          </button>
-        </div>
         
         <div className="message-actions">
           <button 
@@ -236,51 +222,7 @@ const EnhancedMessageList = () => {
         )}
       </div>
 
-      {view === 'groups' && (
-        <div className="groups-section">
-          <div className="groups-list">
-            <h3>Your Groups</h3>
-            {groups.length === 0 ? (
-              <div className="no-groups">
-                <p>No group conversations yet.</p>
-                <button 
-                  className="create-first-group"
-                  onClick={() => setShowComposeForm(true)}
-                >
-                  Create First Group
-                </button>
-              </div>
-            ) : (
-              groups.map(group => (
-                <div 
-                  key={group.id}
-                  className={`group-item ${selectedGroup === group.id ? 'selected' : ''}`}
-                  onClick={() => handleGroupSelect(group.id)}
-                >
-                  <div className="group-info">
-                    <h4>{group.name}</h4>
-                    <span className="member-count">
-                      {group.member_count} members
-                    </span>
-                    {group.description && (
-                      <p className="group-description">{group.description}</p>
-                    )}
-                  </div>
-                  <button 
-                    className="leave-group-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleGroupLeave(group.id);
-                    }}
-                  >
-                    Leave
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+
       
       <div className="messages-section">
         {selectedGroup && (

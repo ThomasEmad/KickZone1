@@ -1,31 +1,108 @@
 .tournament-list-header {
   margin-bottom: var(--space-xl);
+  text-align: center;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--space-lg);
 }
 
 .tournament-list-header h1 {
   color: var(--text-primary);
-  font-size: var(--font-size-3xl);
+  font-size: clamp(var(--font-size-2xl), 5vw, var(--font-size-4xl));
   font-weight: 700;
   margin-bottom: var(--space-sm);
   background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  letter-spacing: -0.025em;
 }
 
+/* Component level styles - page container is handled in pages/Tournaments.css */
+/* Component level styles - page container is handled in pages/Tournaments.css */
 .tournament-list {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.tournament-list .tournament-cards {
   display: grid;
-  gap: var(--space-lg);
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--space-xl);
+  width: 100%;
+}
+
+.tournament-cards-container {
+  display: contents;
+}
+
+.tournament-card-wrapper {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Large screen optimizations */
+@media (min-width: 1920px) {
+  .tournament-list {
+    max-width: 1600px;
+  }
+  
+  .tournament-list-header {
+    max-width: 1600px;
+  }
+  
+  .tournament-list .tournament-cards {
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: var(--space-2xl);
+  }
+}
+
+@media (min-width: 2560px) {
+  .tournament-list {
+    max-width: 1800px;
+  }
+  
+  .tournament-list-header {
+    max-width: 1800px;
+  }
+  
+  .tournament-list .tournament-cards {
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
   .tournament-list {
+    padding: 0 var(--space-md);
+  }
+  
+  .tournament-list-header {
+    padding: 0 var(--space-md);
+    margin-bottom: var(--space-lg);
+  }
+  
+  .tournament-list .tournament-cards {
     grid-template-columns: 1fr;
     gap: var(--space-md);
   }
   
   .tournament-list-header h1 {
     font-size: var(--font-size-2xl);
+  }
+}
+
+@media (max-width: 480px) {
+  .tournament-list {
+    padding: 0 var(--space-sm);
+  }
+  
+  .tournament-list-header {
+    padding: 0 var(--space-sm);
+  }
+  
+  .tournament-list .tournament-cards {
+    gap: var(--space-sm);
   }
 }

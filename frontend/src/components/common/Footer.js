@@ -15,8 +15,6 @@ const Footer = () => {
           <ul>
             <li><a href="/pitches">Find Pitches</a></li>
             <li><a href="/tournaments">Tournaments</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/contact">Contact</a></li>
           </ul>
         </div>
       </div>

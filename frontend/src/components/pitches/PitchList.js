@@ -112,19 +112,10 @@ const PitchList = () => {
     <div className="pitch-list-container">
       <div className="pitch-list-header">
         <h1>Football Pitches</h1>
-        <button 
-          className={`location-toggle ${useLocation ? 'active' : ''}`}
-          onClick={handleLocationToggle}
-        >
-          {useLocation ? 'Showing Nearby' : 'Show Nearby'}
-        </button>
+        
       </div>
       
-      {useLocation && locationError && (
-        <div className="location-error">
-          {locationError}. Showing all pitches instead.
-        </div>
-      )}
+      
       
       <PitchFilter 
         filters={filters} 

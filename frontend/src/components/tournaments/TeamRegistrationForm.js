@@ -23,11 +23,12 @@ const TeamRegistrationForm = ({ tournamentId, onRegistrationSuccess }) => {
     e.preventDefault();
     setSubmitting(true);
     setError('');
-
+    
     try {
       const result = await tournamentService.registerTeam(tournamentId, formData);
       if (result.success) {
         if (onRegistrationSuccess) {
+          setSubmitting(true);
           onRegistrationSuccess(result.data);
         }
       } else {

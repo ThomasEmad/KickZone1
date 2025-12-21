@@ -1,19 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useEffect, useRef } from 'react';
+import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
 import '../styles/pages/Profile.css';
 
 const Profile = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, updateUser } = useAuth();
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
     email: '',
-    phone_number: ''
+    phone_number: '',
+    Position: '',
+    Skill_Level: 50
   });
+  const [profileImage, setProfileImage] = useState(null);
+  const [profileImagePreview, setProfileImagePreview] = useState('');
+  const fileInputRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -21,8 +27,13 @@ const Profile = () => {
         first_name: user.first_name || '',
         last_name: user.last_name || '',
         email: user.email || '',
-        phone_number: user.phone_number || ''
+        phone_number: user.phone_number || '',
+        Position: user.Position || '',
+        Skill_Level: user.Skill_Level || 50
       });
+      if (user.profile_image) {
+        setProfileImagePreview(user.profile_image);
+      }
     }
   }, [isAuthenticated, user]);
 
@@ -30,8 +41,49 @@ const Profile = () => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: value
+      [name]: name === 'Skill_Level' ? parseInt(value, 10) || 50 : value
     });
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProfileImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setProfileImage(null);
+    setProfileImagePreview('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRefreshUserData = async () => {
+    setRefreshing(true);
+    try {
+      console.log('🔄 Manually refreshing user data...');
+      const profileResult = await authService.getProfile();
+      if (profileResult.success && profileResult.user) {
+        updateUser(profileResult.user);
+        setSuccess('Profile data refreshed successfully!');
+        setTimeout(() => setSuccess(''), 3000);
+        console.log('✅ User data refreshed, reserved_hours:', profileResult.user.reserved_hours);
+      } else {
+        setError('Failed to refresh profile data');
+      }
+    } catch (err) {
+      console.error('Refresh error:', err);
+      setError('Failed to refresh profile data');
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -41,14 +93,66 @@ const Profile = () => {
     setSuccess('');
 
     try {
-      const result = await authService.updateProfile(formData);
+      // Validate skill level before submission
+      if (formData.Skill_Level < 1 || formData.Skill_Level > 100) {
+        setError('Skill Level must be between 1 and 100');
+        setLoading(false);
+        return;
+      }
+
+      // Create FormData for file upload
+      const formDataToSend = new FormData();
+      
+      // Add text fields with proper data types
+      Object.keys(formData).forEach(key => {
+        const value = formData[key];
+        // Ensure Skill_Level is sent as string for FormData compatibility
+        const formValue = key === 'Skill_Level' ? value.toString() : value;
+        formDataToSend.append(key, formValue);
+        console.log(`Adding to FormData: ${key} = ${formValue} (type: ${typeof formValue})`);
+      });
+      
+      // Add profile image if selected
+      if (profileImage) {
+        formDataToSend.append('profile_image', profileImage);
+        console.log('Adding profile image:', profileImage.name);
+      }
+
+      console.log('Final FormData entries:');
+      for (let [key, value] of formDataToSend.entries()) {
+        console.log(`${key}: ${value} (type: ${typeof value})`);
+      }
+
+      const result = await authService.updateProfile(formDataToSend);
+      console.log('Profile update result:', result);
+      
       if (result.success) {
         setSuccess('Profile updated successfully!');
+        // Clear the success message after 3 seconds
+        setTimeout(() => setSuccess(''), 3000);
+        
+        // Update AuthContext with the returned user data
+        if (result.user) {
+          updateUser(result.user);
+        }
+        
+        // Force refresh user data from server to get updated reserved_hours
+        try {
+          console.log('🔄 Refreshing user data to get updated reserved hours...');
+          const profileResult = await authService.getProfile();
+          if (profileResult.success && profileResult.user) {
+            updateUser(profileResult.user);
+            console.log('✅ User data refreshed, reserved_hours:', profileResult.user.reserved_hours);
+          }
+        } catch (refreshError) {
+          console.warn('⚠️ Failed to refresh user data:', refreshError);
+        }
       } else {
         setError(result.error || 'Failed to update profile');
       }
     } catch (err) {
-      setError('An unexpected error occurred');
+      console.error('Submit error:', err);
+      setError('An unexpected error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -79,6 +183,50 @@ const Profile = () => {
             {success && <div className="success-message">{success}</div>}
             
             <form onSubmit={handleSubmit}>
+              {/* Profile Image Section */}
+              <div className="profile-image-section">
+                <label>Profile Image</label>
+                <div className="profile-image-container">
+                  {profileImagePreview ? (
+                    <div className="image-preview">
+                      <img 
+                        src={profileImagePreview} 
+                        alt="Profile Preview" 
+                        className="profile-image-preview"
+                      />
+                      <button 
+                        type="button" 
+                        className="remove-image-btn"
+                        onClick={removeImage}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="profile-image-placeholder">
+                      <span>📷</span>
+                      <span>Click to upload image</span>
+                    </div>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    id="profile_image"
+                    name="profile_image"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    className="upload-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {profileImagePreview ? 'Change Image' : 'Upload Image'}
+                  </button>
+                </div>
+              </div>
+              
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="first_name">First Name</label>
@@ -88,6 +236,7 @@ const Profile = () => {
                     name="first_name"
                     value={formData.first_name}
                     onChange={handleChange}
+                    required
                   />
                 </div>
                 
@@ -99,6 +248,7 @@ const Profile = () => {
                     name="last_name"
                     value={formData.last_name}
                     onChange={handleChange}
+                    required
                   />
                 </div>
               </div>
@@ -111,6 +261,7 @@ const Profile = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
+                  required
                 />
               </div>
               
@@ -124,6 +275,46 @@ const Profile = () => {
                   onChange={handleChange}
                 />
               </div>
+              
+              {/* Player-specific fields */}
+              {user?.user_type === 'player' && (
+                <>
+                  <div className="form-group">
+                    <label htmlFor="Position">Position</label>
+                    <select
+                      id="Position"
+                      name="Position"
+                      value={formData.Position}
+                      onChange={handleChange}
+                    >
+                      <option value="">Select Position</option>
+                      <option value="Goalkeeper">Goalkeeper</option>
+                      <option value="Defender">Defender</option>
+                      <option value="Midfielder">Midfielder</option>
+                      <option value="Forward">Forward</option>
+                      <option value="Winger">Winger</option>
+                      <option value="Striker">Striker</option>
+                    </select>
+                  </div>
+                  
+                  <div className="form-group">
+                    <label htmlFor="Skill_Level">Skill Level: {formData.Skill_Level}</label>
+                    <input
+                      type="range"
+                      id="Skill_Level"
+                      name="Skill_Level"
+                      min="1"
+                      max="100"
+                      value={formData.Skill_Level}
+                      onChange={handleChange}
+                    />
+                    <div className="skill-level-labels">
+                      <span>Beginner</span>
+                      <span>Professional</span>
+                    </div>
+                  </div>
+                </>
+              )}
               
               <button
                 type="submit"
@@ -147,8 +338,47 @@ const Profile = () => {
             </div>
             <div className="info-item">
               <span className="info-label">Member Since:</span>
-              <span className="info-value">{new Date(user.date_joined).toLocaleDateString()}</span>
+              <span className="info-value">{new Date(user.date_joined).toDateString()}</span>
             </div>
+            
+            {/* Player-specific info */}
+            {user?.user_type === 'player' && (
+              <>
+                {user.Position && (
+                  <div className="info-item">
+                    <span className="info-label">Position:</span>
+                    <span className="info-value">{user.Position}</span>
+                  </div>
+                )}
+                <div className="info-item">
+                  <span className="info-label">Skill Level:</span>
+                  <span className="info-value">{user.Skill_Level}/100</span>
+                </div>
+                <div className="info-item">
+                  <span className="info-label">Reserved Hours:</span>
+                  <div className="reserved-hours-container">
+                    <span className="info-value">{user.reserved_hours || 0} hours</span>
+                    <button 
+                      type="button"
+                      className="refresh-btn"
+                      onClick={handleRefreshUserData}
+                      disabled={refreshing}
+                      title="Refresh to get latest reserved hours"
+                    >
+                      {refreshing ? '🔄' : '↻'}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+            
+            {/* Online status */}
+            {user.is_online && (
+              <div className="info-item">
+                <span className="info-label">Status:</span>
+                <span className="info-value online-status">🟢 Online</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

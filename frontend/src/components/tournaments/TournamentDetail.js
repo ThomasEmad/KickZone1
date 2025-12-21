@@ -91,12 +91,13 @@ const TournamentDetail = () => {
   }
 
   return (
-    <motion.div 
-      className="tournament-detail"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, ease: 'easeOut' }}
-    >
+    <div className="tournament-detail-page">
+      <motion.div 
+        className="tournament-detail"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: 'easeOut' }}
+      >
       <motion.div 
         className="tournament-detail-header"
         initial={{ opacity: 0, x: -20 }}
@@ -304,6 +305,7 @@ const TournamentDetail = () => {
         </motion.div>
       )}
     </motion.div>
+    </div>
   );
 };
 

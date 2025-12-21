@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Error Handling Test Suite</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .test-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .test-section {
+            margin: 15px 0;
+            padding: 15px;
+            border-left: 4px solid #e74c3c;
+            background-color: #fdf2f2;
+        }
+        
+        .test-section h4 {
+            margin: 0 0 10px 0;
+            color: #c0392b;
+        }
+        
+        .test-input {
+            width: 100%;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .test-input.error {
+            border-color: #e74c3c;
+            background-color: #fdf2f2;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .error-message::before {
+            content: "⚠️";
+            margin-right: 5px;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .success-message::before {
+            content: "✅";
+            margin-right: 5px;
+        }
+        
+        .enhanced-error-display {
+            border: 1px solid #e74c3c;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #fdf2f2;
+        }
+        
+        .error-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .error-icon {
+            color: #e74c3c;
+            margin-right: 8px;
+        }
+        
+        .error-title {
+            color: #c0392b;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .error-content {
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .error-details {
+            margin-top: 15px;
+        }
+        
+        .error-details h5 {
+            color: #34495e;
+            margin: 0 0 8px 0;
+            font-size: 14px;
+        }
+        
+        .error-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .error-list li {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 3px solid #e74c3c;
+        }
+        
+        .error-field {
+            font-weight: 600;
+            color: #c0392b;
+        }
+        
+        .test-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .test-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .reset-button {
+            background-color: #95a5a6;
+        }
+        
+        .reset-button:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .instructions {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .code-example {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Enhanced Form Error Handling Test Suite</h1>
+    
+    <div class="instructions">
+        <h3>📋 Test Instructions</h3>
+        <p>This test suite demonstrates the enhanced error handling implemented across all forms in the KickZone application. Each test case shows how detailed, user-friendly error messages are displayed to help users understand and fix validation issues.</p>
+        <p><strong>Key Features Tested:</strong></p>
+        <ul>
+            <li>Real-time validation with detailed messages</li>
+            <li>Field-specific error guidance</li>
+            <li>Enhanced error display with icons and formatting</li>
+            <li>Backend error parsing and user-friendly messages</li>
+            <li>Network error handling with retry functionality</li>
+        </ul>
+    </div>
+
+    <!-- Registration Form Test -->
+    <div class="test-container">
+        <h2 class="test-title">🔐 Registration Form Error Tests</h2>
+        
+        <div class="test-section">
+            <h4>Username Validation Tests</h4>
+            <input type="text" class="test-input" placeholder="Test username" id="username-test">
+            <div class="error-message" id="username-error" style="display: none;"></div>
+            <button class="test-button" onclick="testUsernameValidation()">Test Username</button>
+            <button class="test-button reset-button" onclick="resetUsernameTest()">Reset</button>
+            
+            <div class="code-example">
+// Test cases:
+// - Empty: "Username is required. Please choose a unique username to identify your account."
+// - Too short: "Username must be at least 3 characters long for security purposes."
+// - Too long: "Username cannot exceed 20 characters. Please choose a shorter username."
+// - Invalid chars: "Username can only contain letters, numbers, and underscores..."
+// - Starts with underscore: "Username cannot start or end with an underscore..."
+// - Consecutive underscores: "Username cannot contain consecutive underscores..."
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>Email Validation Tests</h4>
+            <input type="email" class="test-input" placeholder="Test email" id="email-test">
+            <div class="error-message" id="email-error" style="display: none;"></div>
+            <button class="test-button" onclick="testEmailValidation()">Test Email</button>
+            <button class="test-button reset-button" onclick="resetEmailTest()">Reset</button>
+            
+            <div class="code-example">
+// Test cases:
+// - Empty: "Email address is required. This will be used for account verification..."
+// - Invalid format: "Please enter a valid email address (e.g., user@example.com)..."
+// - Too long: "Email address is too long. Please use a shorter email address."
+// - Consecutive dots: "Email address cannot contain consecutive dots..."
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>Password Validation Tests</h4>
+            <input type="password" class="test-input" placeholder="Test password" id="password-test">
+            <div class="error-message" id="password-error" style="display: none;"></div>
+            <button class="test-button" onclick="testPasswordValidation()">Test Password</button>
+            <button class="test-button reset-button" onclick="resetPasswordTest()">Reset</button>
+            
+            <div class="code-example">
+// Test cases:
+// - Empty: "Password is required. Choose a strong password to protect your account."
+// - Too short: "Password must be at least 8 characters long..."
+// - No uppercase: "Password must contain at least one uppercase letter (A-Z)..."
+// - No lowercase: "Password must contain at least one lowercase letter (a-z)..."
+// - No numbers: "Password must contain at least one number (0-9)..."
+// - No special chars: "Password must contain at least one special character..."
+// - Repeated chars: "Password cannot contain 3 or more repeated characters..."
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h4>Enhanced Error Display Example</h4>
+            <div class="enhanced-error-display" id="enhanced-error-example">
+                <div class="error-header">
+                    <span class="error-icon">⚠️</span>
+                    <h4 class="error-title">Validation Error</h4>
+                </div>
+                <div class="error-content">
+                    Please fix the following errors to complete your registration:
+                </div>
+                <div class="error-details">
+                    <h5>Details:</h5>
+                    <ul class="error-list">
+                        <li>
+                            <span class="error-field">Username:</span> This username is already taken. Please choose a different username.
+                        </li>
+                        <li>
+                            <span class="error-field">Email:</span> This email address is already registered. Please use a different email or try logging in.
+                        </li>
+                        <li>
+                            <span class="error-field">Password:</span> Password is too weak. Please use a stronger password with mixed case, numbers, and symbols.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <button class="test-button" onclick="simulateBackendError()">Simulate Backend Error</button>
+        </div>
+    </div>
+
+    <!-- Booking Form Test -->
+    <div class="test-container">
+        <h2 class="test-title">🏟️ Booking Form Error Tests</h2>
+        
+        <div class="test-section">
+            <h4>Date & Time Validation</h4>
+            <input type="date" class="test-input" id="booking-date-test">
+            <input type="time" class="test-input" id="booking-time-test">
+            <div class="error-message" id="booking-error" style="display: none;"></div>
+            <button class="test-button" onclick="testBookingValidation()">Test Booking</button>
+            <button class="test-button reset-button" onclick="resetBookingTest()">Reset</button>
+            
+            <div class="code-example">
+// Enhanced error handling for:
+// - Past dates: "Date must be in the future"
+// - Invalid time format: "Please enter a valid time (HH:MM)"
+// - Booking conflicts: "This time slot is no longer available. Please select a different time."
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Form Test -->
+    <div class="test-container">
+        <h2 class="test-title">💳 Payment Form Error Tests</h2>
+        
+        <div class="test-section">
+            <h4>Credit Card Validation</h4>
+            <input type="text" class="test-input" placeholder="1234 5678 9012 3456" id="card-number-test">
+            <input type="text" class="test-input" placeholder="MM/YY" id="expiry-date-test">
+            <input type="text" class="test-input" placeholder="123" id="cvv-test">
+            <input type="text" class="test-input" placeholder="John Doe" id="cardholder-name-test">
+            <div class="error-message" id="payment-error" style="display: none;"></div>
+            <button class="test-button" onclick="testPaymentValidation()">Test Payment</button>
+            <button class="test-button reset-button" onclick="resetPaymentTest()">Reset</button>
+            
+            <div class="code-example">
+// Enhanced error handling for:
+// - Invalid card number: "Please enter a valid credit card number"
+// - Expired card: "Card has expired. Please use a different card."
+// - Invalid CVV: "CVV must be 3-4 digits"
+// - Payment failed: "Payment failed. Please check your payment details and try again."
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Error Test -->
+    <div class="test-container">
+        <h2 class="test-title">🌐 Network Error Handling Test</h2>
+        
+        <div class="test-section">
+            <h4>Network Error Simulation</h4>
+            <div class="enhanced-error-display" id="network-error-example">
+                <div class="error-header">
+                    <span class="error-icon">❌</span>
+                    <h4 class="error-title">Network Error</h4>
+                </div>
+                <div class="error-content">
+                    Unable to connect to the server. Please check your internet connection and try again.
+                </div>
+                <button class="test-button" onclick="simulateNetworkError()">Simulate Network Error</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registration Form Test Functions
+        function testUsernameValidation() {
+            const input = document.getElementById('username-test');
+            const errorDiv = document.getElementById('username-error');
+            const value = input.value.trim();
+            
+            let errorMessage = '';
+            
+            if (!value) {
+                errorMessage = 'Username is required. Please choose a unique username to identify your account.';
+            } else if (value.length < 3) {
+                errorMessage = 'Username must be at least 3 characters long for security purposes.';
+            } else if (value.length > 20) {
+                errorMessage = 'Username cannot exceed 20 characters. Please choose a shorter username.';
+            } else if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+                errorMessage = 'Username can only contain letters, numbers, and underscores. No spaces or special characters allowed.';
+            } else if (value.startsWith('_') || value.endsWith('_')) {
+                errorMessage = 'Username cannot start or end with an underscore. Please choose a different format.';
+            } else if (value.includes('__')) {
+                errorMessage = 'Username cannot contain consecutive underscores. Please choose a simpler format.';
+            } else {
+                errorMessage = '';
+            }
+            
+            if (errorMessage) {
+                input.classList.add('error');
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+            } else {
+                input.classList.remove('error');
+                errorDiv.innerHTML = '<span class="success-message">✅ Username looks good!</span>';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function resetUsernameTest() {
+            document.getElementById('username-test').value = '';
+            document.getElementById('username-error').style.display = 'none';
+        }
+        
+        function testEmailValidation() {
+            const input = document.getElementById('email-test');
+            const errorDiv = document.getElementById('email-error');
+            const value = input.value.trim();
+            
+            let errorMessage = '';
+            
+            if (!value) {
+                errorMessage = 'Email address is required. This will be used for account verification and important notifications.';
+            } else {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
+                    errorMessage = 'Please enter a valid email address (e.g., user@example.com). Check for missing @ symbol or domain.';
+                } else if (value.length > 254) {
+                    errorMessage = 'Email address is too long. Please use a shorter email address.';
+                } else if (value.includes('..')) {
+                    errorMessage = 'Email address cannot contain consecutive dots. Please check the format.';
+                }
+            }
+            
+            if (errorMessage) {
+                input.classList.add('error');
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+            } else {
+                input.classList.remove('error');
+                errorDiv.innerHTML = '<span class="success-message">✅ Email looks good!</span>';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function resetEmailTest() {
+            document.getElementById('email-test').value = '';
+            document.getElementById('email-error').style.display = 'none';
+        }
+        
+        function testPasswordValidation() {
+            const input = document.getElementById('password-test');
+            const errorDiv = document.getElementById('password-error');
+            const value = input.value;
+            
+            let errorMessage = '';
+            
+            if (!value) {
+                errorMessage = 'Password is required. Choose a strong password to protect your account.';
+            } else if (value.length < 8) {
+                errorMessage = 'Password must be at least 8 characters long. Consider using a longer password for better security.';
+            } else if (value.length > 128) {
+                errorMessage = 'Password is too long. Please use a shorter password (maximum 128 characters).';
+            } else if (!/[A-Z]/.test(value)) {
+                errorMessage = 'Password must contain at least one uppercase letter (A-Z) for better security.';
+            } else if (!/[a-z]/.test(value)) {
+                errorMessage = 'Password must contain at least one lowercase letter (a-z) for better security.';
+            } else if (!/[0-9]/.test(value)) {
+                errorMessage = 'Password must contain at least one number (0-9) for better security.';
+            } else if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+                errorMessage = 'Password must contain at least one special character (!@#$%^&*) for better security.';
+            } else if (/(.)\1{2,}/.test(value)) {
+                errorMessage = 'Password cannot contain 3 or more repeated characters in a row. Choose a more varied password.';
+            } else {
+                errorMessage = '';
+            }
+            
+            if (errorMessage) {
+                input.classList.add('error');
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+            } else {
+                input.classList.remove('error');
+                errorDiv.innerHTML = '<span class="success-message">✅ Strong password!</span>';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function resetPasswordTest() {
+            document.getElementById('password-test').value = '';
+            document.getElementById('password-error').style.display = 'none';
+        }
+        
+        function simulateBackendError() {
+            const errorDiv = document.getElementById('enhanced-error-example');
+            errorDiv.style.backgroundColor = '#fff3cd';
+            errorDiv.style.borderColor = '#ffc107';
+            
+            setTimeout(() => {
+                errorDiv.style.backgroundColor = '#fdf2f2';
+                errorDiv.style.borderColor = '#e74c3c';
+            }, 3000);
+        }
+        
+        // Booking Form Test Functions
+        function testBookingValidation() {
+            const dateInput = document.getElementById('booking-date-test');
+            const timeInput = document.getElementById('booking-time-test');
+            const errorDiv = document.getElementById('booking-error');
+            
+            let errorMessage = '';
+            
+            if (!dateInput.value) {
+                errorMessage = 'Date is required. Please select a date for your booking.';
+            } else if (!timeInput.value) {
+                errorMessage = 'Start time is required. Please select a time for your booking.';
+            } else {
+                const selectedDate = new Date(dateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (selectedDate < today) {
+                    errorMessage = 'Date must be in the future. Please select a valid booking date.';
+                }
+            }
+            
+            if (errorMessage) {
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.innerHTML = '<span class="success-message">✅ Booking details look good!</span>';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function resetBookingTest() {
+            document.getElementById('booking-date-test').value = '';
+            document.getElementById('booking-time-test').value = '';
+            document.getElementById('booking-error').style.display = 'none';
+        }
+        
+        // Payment Form Test Functions
+        function testPaymentValidation() {
+            const cardInput = document.getElementById('card-number-test');
+            const expiryInput = document.getElementById('expiry-date-test');
+            const cvvInput = document.getElementById('cvv-test');
+            const nameInput = document.getElementById('cardholder-name-test');
+            const errorDiv = document.getElementById('payment-error');
+            
+            let errorMessage = '';
+            
+            if (!cardInput.value.trim()) {
+                errorMessage = 'Card number is required. Please enter your credit card number.';
+            } else if (!/^\d{13,19}$/.test(cardInput.value.replace(/\s/g, ''))) {
+                errorMessage = 'Please enter a valid credit card number (13-19 digits).';
+            } else if (!expiryInput.value.trim()) {
+                errorMessage = 'Expiry date is required. Please enter the card expiry date.';
+            } else if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiryInput.value)) {
+                errorMessage = 'Please enter a valid expiry date (MM/YY format).';
+            } else if (!cvvInput.value.trim()) {
+                errorMessage = 'CVV is required. Please enter the 3-4 digit security code.';
+            } else if (!/^\d{3,4}$/.test(cvvInput.value)) {
+                errorMessage = 'CVV must be 3-4 digits. Please check the security code on your card.';
+            } else if (!nameInput.value.trim()) {
+                errorMessage = 'Cardholder name is required. Please enter the name as it appears on your card.';
+            } else {
+                errorMessage = '';
+            }
+            
+            if (errorMessage) {
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.innerHTML = '<span class="success-message">✅ Payment details look good!</span>';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function resetPaymentTest() {
+            document.getElementById('card-number-test').value = '';
+            document.getElementById('expiry-date-test').value = '';
+            document.getElementById('cvv-test').value = '';
+            document.getElementById('cardholder-name-test').value = '';
+            document.getElementById('payment-error').style.display = 'none';
+        }
+        
+        function simulateNetworkError() {
+            alert('Network error simulation: This would trigger the enhanced error display with retry functionality in the actual application.');
+        }
+        
+        // Add some example usage instructions
+        console.log(`
+🚀 Enhanced Form Error Handling Test Suite Loaded!
+
+This test suite demonstrates the comprehensive error handling improvements made to all forms in the KickZone application.
+
+Key Features Implemented:
+✅ Real-time validation with detailed, actionable messages
+✅ Enhanced error display with icons and proper formatting
+✅ Field-specific error guidance and suggestions
+✅ Backend error parsing with user-friendly translations
+✅ Network error handling with retry functionality
+✅ Support for multiple error types (validation, security, business, network)
+
+Test the different error scenarios to see how the enhanced error handling provides better user experience!
+        `);
+    </script>
+</body>
+</html>

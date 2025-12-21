@@ -72,8 +72,85 @@ const EnhancedMessages = () => {
     console.log('Message sent:', message);
     setShowCompose(false);
     setComposeMode('single');
-    // Refresh the page to show new message
-    window.location.reload();
+    
+    // Show success notification
+    if (message && message.content) {
+      // Use NotificationContext if available, otherwise show alert
+      try {
+        // Try to use a global notification system if it exists
+        if (window.showNotification) {
+          window.showNotification('Message sent successfully!', 'success');
+        } else {
+          // Fallback: temporary success message
+          const successMsg = document.createElement('div');
+          successMsg.textContent = 'Message sent successfully!';
+          successMsg.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            z-index: 9999;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInRight 0.3s ease-out;
+          `;
+          document.body.appendChild(successMsg);
+          setTimeout(() => {
+            successMsg.style.animation = 'slideOutRight 0.3s ease-in';
+            setTimeout(() => document.body.removeChild(successMsg), 300);
+          }, 3000);
+        }
+      } catch (error) {
+        console.log('Notification system not available');
+      }
+    }
+    
+    // Refresh messages list by reloading component data
+    setLoading(true);
+    const refreshMessages = async () => {
+      try {
+        const [messagesResult, groupsResult] = await Promise.all([
+          messageService.getMessages({ limit: 10 }),
+          messageService.getGroups()
+        ]);
+
+        if (messagesResult.success) {
+          const messages = messagesResult.data.results || messagesResult.data;
+          
+          // Update recent recipients
+          const recipients = messages
+            .filter(msg => msg.recipient && msg.sender.id !== user.id)
+            .map(msg => msg.sender)
+            .filter((recipient, index, arr) => 
+              arr.findIndex(r => r.id === recipient.id) === index
+            )
+            .slice(0, 5);
+          
+          setRecentRecipients(recipients);
+          
+          // Update stats
+          const unreadCount = messages.filter(msg => 
+            msg.recipient?.id === user.id && !msg.is_read
+          ).length;
+          
+          setStats({
+            totalMessages: messages.length,
+            unreadMessages: unreadCount,
+            groupsCount: groupsResult.success ? (groupsResult.data.results || groupsResult.data).length : 0
+          });
+        }
+      } catch (error) {
+        console.error('Failed to refresh messages:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    refreshMessages();
   };
 
   // Open compose for direct message
@@ -99,43 +176,6 @@ const EnhancedMessages = () => {
 
   return (
     <div className="enhanced-messages-page">
-      {/* Header Section */}
-      <header className="messages-header">
-        <div className="header-content">
-          <div className="header-info">
-            <h1>Messages</h1>
-            <p className="header-subtitle">
-              Stay connected with players, owners, and administrators
-            </p>
-          </div>
-          
-          <div className="header-actions">
-            <button 
-              className="quick-compose-btn"
-              onClick={() => setShowCompose(!showCompose)}
-            >
-              <span className="btn-icon">✏️</span>
-              Compose Message
-            </button>
-          </div>
-        </div>
-
-        {/* Quick Stats */}
-        <div className="messages-stats">
-          <div className="stat-item">
-            <div className="stat-number">{stats.totalMessages}</div>
-            <div className="stat-label">Total Messages</div>
-          </div>
-          <div className="stat-item unread">
-            <div className="stat-number">{stats.unreadMessages}</div>
-            <div className="stat-label">Unread</div>
-          </div>
-          <div className="stat-item">
-            <div className="stat-number">{stats.groupsCount}</div>
-            <div className="stat-label">Groups</div>
-          </div>
-        </div>
-      </header>
 
       {/* Compose Panel */}
       {showCompose && (
@@ -192,30 +232,7 @@ const EnhancedMessages = () => {
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <nav className="messages-nav">
-        <button 
-          className={`nav-tab ${activeTab === 'conversations' ? 'active' : ''}`}
-          onClick={() => setActiveTab('conversations')}
-        >
-          <span className="tab-icon">💬</span>
-          Conversations
-        </button>
-        <button 
-          className={`nav-tab ${activeTab === 'groups' ? 'active' : ''}`}
-          onClick={() => setActiveTab('groups')}
-        >
-          <span className="tab-icon">👥</span>
-          Groups
-        </button>
-        <button 
-          className={`nav-tab ${activeTab === 'compose' ? 'active' : ''}`}
-          onClick={() => setActiveTab('compose')}
-        >
-          <span className="tab-icon">✍️</span>
-          Compose
-        </button>
-      </nav>
+
 
       {/* Main Content */}
       <main className="messages-main">

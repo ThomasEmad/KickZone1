@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { pitchService } from '../../services/pitchService';
 import { bookingService } from '../../services/bookingService';
+import EnhancedErrorDisplay from '../common/EnhancedErrorDisplay';
+import {
+  validateRequired,
+  validateDate,
+  validateTime,
+  validateFutureDate,
+  validatePositiveNumber
+} from '../../utils/validators';
 import Loading from '../common/Loading';
 import '../../styles/components/BookingForm.css';
 
@@ -15,6 +23,101 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
   const [booking, setBooking] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [validationErrors, setValidationErrors] = useState({});
+
+  // Real-time validation functions
+  const validateDateField = (date) => {
+    if (!date) {
+      return 'Date is required';
+    }
+    if (!validateDate(date)) {
+      return 'Please enter a valid date';
+    }
+    if (!validateFutureDate(date)) {
+      return 'Date must be in the future';
+    }
+    return '';
+  };
+
+  const validateTimeField = (time) => {
+    if (!time) {
+      return 'Start time is required';
+    }
+    if (!validateTime(time)) {
+      return 'Please enter a valid time (HH:MM)';
+    }
+    return '';
+  };
+
+  const validateDurationField = (durationValue) => {
+    if (!durationValue || durationValue < 0.5) {
+      return 'Duration must be at least 0.5 hours';
+    }
+    if (!validatePositiveNumber(durationValue)) {
+      return 'Duration must be a positive number';
+    }
+    return '';
+  };
+
+  const handleDateChange = (e) => {
+    const date = e.target.value;
+    setSelectedDate(date);
+    
+    // Clear errors
+    if (submitError) setSubmitError(null);
+    if (error) setError(null);
+    
+    // Validate date
+    const dateError = validateDateField(date);
+    setValidationErrors(prev => ({
+      ...prev,
+      date: dateError
+    }));
+    
+    // Reset time and availability when date changes
+    if (selectedTime) setSelectedTime('');
+    setAvailability(null);
+  };
+
+  const handleTimeChange = (e) => {
+    const time = e.target.value;
+    setSelectedTime(time);
+    
+    // Clear errors
+    if (submitError) setSubmitError(null);
+    if (error) setError(null);
+    
+    // Validate time
+    const timeError = validateTimeField(time);
+    setValidationErrors(prev => ({
+      ...prev,
+      time: timeError
+    }));
+  };
+
+  const handleDurationChange = (e) => {
+    const durationValue = Number(e.target.value);
+    setDuration(durationValue);
+    
+    // Clear errors
+    if (submitError) setSubmitError(null);
+    if (error) setError(null);
+    
+    // Validate duration
+    const durationError = validateDurationField(durationValue);
+    setValidationErrors(prev => ({
+      ...prev,
+      duration: durationError
+    }));
+  };
+
+  const isFormValid = () => {
+    const dateError = validateDateField(selectedDate);
+    const timeError = validateTimeField(selectedTime);
+    const durationError = validateDurationField(duration);
+    
+    return !dateError && !timeError && !durationError && selectedDate && selectedTime;
+  };
 
   useEffect(() => {
     const fetchPitch = async () => {
@@ -58,6 +161,21 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
     e.preventDefault();
     setSubmitting(true);
     setSubmitError(null);
+    setError(null);
+
+    // Final validation check
+    if (!isFormValid()) {
+      setError({
+        type: 'validation',
+        message: 'Please fix the validation errors below',
+        code: 'FORM_VALIDATION_ERROR',
+        details: Object.entries(validationErrors)
+          .filter(([field, error]) => error)
+          .map(([field, error]) => ({ field, message: error }))
+      });
+      setSubmitting(false);
+      return;
+    }
 
     try {
       // Calculate end time based on duration
@@ -81,13 +199,103 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
           onBookingSuccess(result.data);
         }
       } else {
-        setSubmitError(result.error);
+        // Parse the error response from backend
+        const errorData = parseBackendError(result.error || result);
+        setError(errorData);
       }
     } catch (err) {
-      setSubmitError('Failed to create booking. Please try again later.');
+      // Handle network or unexpected errors
+      const errorData = parseNetworkError(err);
+      setError(errorData);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Parse backend API errors
+  const parseBackendError = (errorResponse) => {
+    if (errorResponse.response && errorResponse.response.data) {
+      const data = errorResponse.response.data;
+      
+      // Handle Django REST framework error format
+      if (data.error) {
+        return {
+          type: getErrorType(data.error.code),
+          code: data.error.code,
+          message: data.error.message,
+          field: data.error.field,
+          details: data.error.details || [],
+          retry_after: data.error.retry_after
+        };
+      }
+      
+      // Handle field validation errors
+      if (data.date || data.start_time || data.end_time || data.pitch_id) {
+        const fieldErrors = [];
+        Object.entries(data).forEach(([field, messages]) => {
+          if (Array.isArray(messages)) {
+            messages.forEach(msg => {
+              fieldErrors.push({ field, message: msg });
+            });
+          }
+        });
+        
+        return {
+          type: 'validation',
+          code: 'FIELD_VALIDATION_ERROR',
+          message: 'Please fix the following errors:',
+          details: fieldErrors
+        };
+      }
+    }
+    
+    // Fallback for unknown error format
+    return {
+      type: 'validation',
+      code: 'BOOKING_ERROR',
+      message: 'Failed to create booking. Please try again.',
+      details: [{
+        field: 'general',
+        message: 'Unable to process booking request'
+      }]
+    };
+  };
+
+  // Parse network errors
+  const parseNetworkError = (error) => {
+    if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
+      return {
+        type: 'network',
+        code: 'NETWORK_ERROR',
+        message: 'Unable to connect to the server. Please check your internet connection and try again.'
+      };
+    }
+    
+    return {
+      type: 'network',
+      code: 'UNKNOWN_ERROR',
+      message: 'An unexpected error occurred. Please try again.',
+      details: [{
+        field: 'general',
+        message: error.message || 'Please check your internet connection'
+      }]
+    };
+  };
+
+  // Determine error type based on error code
+  const getErrorType = (errorCode) => {
+    const errorTypeMap = {
+      'VALIDATION_ERROR': 'validation',
+      'SECURITY_VIOLATION': 'security',
+      'BUSINESS_RULE_VIOLATION': 'business',
+      'RATE_LIMIT_EXCEEDED': 'rateLimit',
+      'PERMISSION_DENIED': 'permission',
+      'AUTHENTICATION_REQUIRED': 'security',
+      'BOOKING_CONFLICT': 'business',
+      'PITCH_UNAVAILABLE': 'business'
+    };
+    
+    return errorTypeMap[errorCode] || 'validation';
   };
 
   const getAvailableTimeSlots = () => {
@@ -208,10 +416,14 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
             type="date"
             id="date"
             value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
+            onChange={handleDateChange}
             min={getMinDate()}
+            className={validationErrors.date ? 'error' : ''}
             required
           />
+          {validationErrors.date && (
+            <span className="field-error">{validationErrors.date}</span>
+          )}
         </div>
 
         {selectedDate && availability && (
@@ -233,7 +445,8 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
               <select
                 id="time"
                 value={selectedTime}
-                onChange={(e) => setSelectedTime(e.target.value)}
+                onChange={handleTimeChange}
+                className={validationErrors.time ? 'error' : ''}
                 required
               >
                 <option value="">Select a time</option>
@@ -241,6 +454,9 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
                   <option key={slot} value={slot}>{slot}</option>
                 ))}
               </select>
+              {validationErrors.time && (
+                <span className="field-error">{validationErrors.time}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -248,7 +464,8 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
               <select
                 id="duration"
                 value={duration}
-                onChange={(e) => setDuration(Number(e.target.value))}
+                onChange={handleDurationChange}
+                className={validationErrors.duration ? 'error' : ''}
                 required
               >
                 <option value={1}>1 hour</option>
@@ -257,6 +474,9 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
                 <option value={2.5}>2.5 hours</option>
                 <option value={3}>3 hours</option>
               </select>
+              {validationErrors.duration && (
+                <span className="field-error">{validationErrors.duration}</span>
+              )}
             </div>
 
             <div className="price-info">
@@ -264,13 +484,33 @@ const BookingForm = ({ pitchId, onBookingSuccess }) => {
             </div>
 
             {submitError && (
-              <div className="error-message">{submitError}</div>
+              <EnhancedErrorDisplay
+                error={submitError}
+                type={submitError.type || 'validation'}
+                onDismiss={() => setSubmitError(null)}
+                retryAction={submitError.type === 'network' ? () => {
+                  setSubmitError(null);
+                  setTimeout(() => handleSubmit(new Event('submit')), 100);
+                } : null}
+              />
+            )}
+            
+            {error && (
+              <EnhancedErrorDisplay
+                error={error}
+                type={error.type || 'validation'}
+                onDismiss={() => setError(null)}
+                retryAction={error.type === 'network' ? () => {
+                  setError(null);
+                  setTimeout(() => handleSubmit(new Event('submit')), 100);
+                } : null}
+              />
             )}
 
             <button
               type="submit"
               className="submit-button"
-              disabled={submitting || !selectedTime}
+              disabled={submitting || !selectedTime || !isFormValid()}
             >
               {submitting ? 'Creating Booking...' : 'Create Booking'}
             </button>

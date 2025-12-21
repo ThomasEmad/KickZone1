@@ -35,10 +35,11 @@ const Header = () => {
               {user.user_type === 'owner' && (
                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
               )}
+              <Link to="/profile" className="nav-link">My Profile</Link>
               <Link to="/bookings" className="nav-link">My Bookings</Link>
               <Link to="/messages" className="nav-link">Messages</Link>
               <div className="user-menu">
-                <span className="username">{user.first_name || user.username}</span>
+                <Link to="/profile" className="username">{user.first_name || user.username}</Link>
                 <button onClick={handleLogout} className="logout-btn">Logout</button>
               </div>
             </>

@@ -24,6 +24,13 @@
   margin: 0;
 }
 
+.booking-subtitle {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  margin: var(--space-xs) 0 0 0;
+  font-style: italic;
+}
+
 .booking-filters {
   display: flex;
   gap: var(--space-sm);
@@ -108,6 +115,16 @@
 .no-bookings p {
   font-size: var(--font-size-base);
   line-height: 1.6;
+}
+
+.no-bookings-hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-md);
+  padding: var(--space-sm);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--primary-color);
 }
 
 /* Responsive Design */

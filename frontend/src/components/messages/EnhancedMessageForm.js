@@ -245,45 +245,11 @@ const EnhancedMessageForm = ({
 
   return (
     <div className="enhanced-message-form">
-      <h3>Compose Message</h3>
+      <h3>New Message</h3>
       
       {error && <div className="error-message">{error}</div>}
       
       <form onSubmit={handleSubmit}>
-        {/* Message Type Selection */}
-        <div className="form-group">
-          <label>Message Type</label>
-          <div className="message-type-selector">
-            <label className={`type-option ${messageType === 'direct' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                name="messageType"
-                value="direct"
-                checked={messageType === 'direct'}
-                onChange={(e) => {
-                  setMessageType(e.target.value);
-                  setSelectedRecipients([]);
-                  setGroupName('');
-                }}
-              />
-              <span>Direct Message</span>
-            </label>
-            <label className={`type-option ${messageType === 'group' ? 'active' : ''}`}>
-              <input
-                type="radio"
-                name="messageType"
-                value="group"
-                checked={messageType === 'group'}
-                onChange={(e) => {
-                  setMessageType(e.target.value);
-                  setSelectedRecipient(null);
-                  setFormData({ ...formData, recipient_id: '' });
-                }}
-              />
-              <span>Group Message</span>
-            </label>
-          </div>
-        </div>
 
         {/* Recipient Selection */}
         <div className="form-group">

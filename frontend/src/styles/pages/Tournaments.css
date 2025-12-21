@@ -1,3 +1,44 @@
 .tournaments-page {
-  padding: 20px 0;
+  padding: var(--space-2xl) 0;
+  background: var(--bg-primary);
+  min-height: 100vh;
+  position: relative;
+}
+
+.tournaments-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(var(--primary-rgb), 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(var(--secondary-rgb), 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(var(--accent-rgb), 0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+@media (min-width: 1920px) {
+  .tournaments-page {
+    padding: var(--space-3xl) 0;
+  }
+}
+
+@media (min-width: 2560px) {
+  .tournaments-page {
+    padding: calc(var(--space-3xl) + var(--space-lg)) 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .tournaments-page {
+    padding: var(--space-lg) 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .tournaments-page {
+    padding: var(--space-md) 0;
+  }
 }

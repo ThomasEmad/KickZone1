@@ -37,6 +37,11 @@ const authReducer = (state, action) => {
         ...state,
         loading: action.payload,
       };
+    case 'UPDATE_USER':
+      return {
+        ...state,
+        user: { ...state.user, ...action.payload },
+      };
     default:
       return state;
   }
@@ -70,8 +75,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
+    console.log('🔐 AuthContext register called with:', userData);
     dispatch({ type: 'SET_LOADING', payload: true });
     const result = await authService.register(userData);
+    console.log('🔐 AuthContext register result:', result);
     if (result.success) {
       dispatch({ type: 'LOGIN_SUCCESS', payload: result.user });
     } else {
@@ -85,6 +92,14 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'LOGOUT' });
   };
 
+  const updateUser = (userData) => {
+    // Update both localStorage and context state
+    if (userData) {
+      localStorage.setItem('user', JSON.stringify(userData));
+      dispatch({ type: 'UPDATE_USER', payload: userData });
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -92,6 +107,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        updateUser,
       }}
     >
       {children}

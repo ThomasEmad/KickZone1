@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form Error Display Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .error-message {
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .error-message strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+        .error-message div {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .error-message div:last-child {
+            margin-bottom: 0;
+        }
+        .error-message .retry-info {
+            margin-top: 8px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .success-message {
+            background-color: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Registration Form Error Display Test</h1>
+    
+    <div class="test-section">
+        <h2 class="test-title">Test 1: Simple Error Message</h2>
+        <p>Testing basic error display without field details</p>
+        <button onclick="showSimpleError()">Show Simple Error</button>
+        <div id="simple-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'validation',
+    code: 'VALIDATION_ERROR',
+    message: 'Please fix the following errors to complete your registration:'
+};
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">Test 2: Field-Specific Error Details</h2>
+        <p>Testing error with field-specific details</p>
+        <button onclick="showFieldError()">Show Field Error</button>
+        <div id="field-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'validation',
+    code: 'FIELD_VALIDATION_ERROR',
+    message: 'Please fix the following errors:',
+    details: [
+        { field: 'username', message: 'This username is already taken. Please choose a different username.' },
+        { field: 'email', message: 'Please enter a valid email address (e.g., user@example.com).' }
+    ]
+};
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">Test 3: Backend Error Format</h2>
+        <p>Testing backend-style error parsing</p>
+        <button onclick="showBackendError()">Show Backend Error</button>
+        <div id="backend-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'validation',
+    code: 'USERNAME_TAKEN',
+    message: 'This username is already taken. Please choose a different one.',
+    field: 'username',
+    details: [{
+        field: 'username', 
+        message: 'Try adding numbers, underscores, or modifying the username slightly. You can also check if the username is available by typing it in the field.'
+    }]
+};
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">Test 4: Network Error with Retry</h2>
+        <p>Testing network error with retry timing</p>
+        <button onclick="showNetworkError()">Show Network Error</button>
+        <div id="network-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'network',
+    code: 'NETWORK_ERROR',
+    message: 'Unable to connect to the server. Please check your internet connection and try again.',
+    retry_after: 30
+};
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">Test 5: Complex Validation Error</h2>
+        <p>Testing multiple field validation errors</p>
+        <button onclick="showComplexError()">Show Complex Error</button>
+        <div id="complex-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'validation',
+    code: 'FIELD_VALIDATION_ERROR',
+    message: 'Please fix the following errors to complete your registration:',
+    details: [
+        { field: 'username', message: 'Username must be unique. Please try a different username.' },
+        { field: 'email', message: 'This email address is already registered. Please use a different email or try logging in.' },
+        { field: 'password', message: 'Password is too weak. Please use a stronger password with mixed case, numbers, and symbols.' },
+        { field: 'phone_number', message: 'Please enter a valid phone number with country code if applicable.' }
+    ]
+};
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">Test 6: General Error (No Details)</h2>
+        <p>Testing error with general guidance only</p>
+        <button onclick="showGeneralError()">Show General Error</button>
+        <div id="general-error-container"></div>
+        <div class="code-block">
+const error = {
+    type: 'validation',
+    code: 'REGISTRATION_ERROR',
+    message: 'Registration failed. Please check your information and try again.',
+    details: [{
+        field: 'general',
+        message: 'If the problem persists, please try refreshing the page or contact support for assistance.'
+    }]
+};
+        </div>
+    </div>
+
+    <script>
+        function createErrorMessage(error) {
+            return `
+                <div class="error-message">
+                    <strong>${error.message}</strong>
+                    
+                    ${error.details && error.details.length > 0 ? `
+                        <div>
+                            ${error.details.map((detail, index) => `
+                                <div>
+                                    ${detail.field && detail.field !== 'general' ? `<strong>${detail.field}: </strong>` : ''}
+                                    ${detail.message}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    
+                    ${error.retry_after ? `
+                        <div class="retry-info">
+                            You can retry after ${error.retry_after} seconds
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function showSimpleError() {
+            const error = {
+                type: 'validation',
+                code: 'VALIDATION_ERROR',
+                message: 'Please fix the following errors to complete your registration:'
+            };
+            document.getElementById('simple-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        function showFieldError() {
+            const error = {
+                type: 'validation',
+                code: 'FIELD_VALIDATION_ERROR',
+                message: 'Please fix the following errors:',
+                details: [
+                    { field: 'username', message: 'This username is already taken. Please choose a different username.' },
+                    { field: 'email', message: 'Please enter a valid email address (e.g., user@example.com).' }
+                ]
+            };
+            document.getElementById('field-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        function showBackendError() {
+            const error = {
+                type: 'validation',
+                code: 'USERNAME_TAKEN',
+                message: 'This username is already taken. Please choose a different one.',
+                field: 'username',
+                details: [{
+                    field: 'username', 
+                    message: 'Try adding numbers, underscores, or modifying the username slightly. You can also check if the username is available by typing it in the field.'
+                }]
+            };
+            document.getElementById('backend-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        function showNetworkError() {
+            const error = {
+                type: 'network',
+                code: 'NETWORK_ERROR',
+                message: 'Unable to connect to the server. Please check your internet connection and try again.',
+                retry_after: 30
+            };
+            document.getElementById('network-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        function showComplexError() {
+            const error = {
+                type: 'validation',
+                code: 'FIELD_VALIDATION_ERROR',
+                message: 'Please fix the following errors to complete your registration:',
+                details: [
+                    { field: 'username', message: 'Username must be unique. Please try a different username.' },
+                    { field: 'email', message: 'This email address is already registered. Please use a different email or try logging in.' },
+                    { field: 'password', message: 'Password is too weak. Please use a stronger password with mixed case, numbers, and symbols.' },
+                    { field: 'phone_number', message: 'Please enter a valid phone number with country code if applicable.' }
+                ]
+            };
+            document.getElementById('complex-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        function showGeneralError() {
+            const error = {
+                type: 'validation',
+                code: 'REGISTRATION_ERROR',
+                message: 'Registration failed. Please check your information and try again.',
+                details: [{
+                    field: 'general',
+                    message: 'If the problem persists, please try refreshing the page or contact support for assistance.'
+                }]
+            };
+            document.getElementById('general-error-container').innerHTML = createErrorMessage(error);
+        }
+
+        // Show first test on load
+        window.onload = function() {
+            showSimpleError();
+        };
+    </script>
+</body>
+</html>

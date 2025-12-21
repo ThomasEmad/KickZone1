@@ -33,21 +33,34 @@ export const messageService = {
         const groupMessageData = {
           create_group_and_send: true,
           content: messageData.content,
-          recipient_ids: messageData.recipient_ids,
+          recipient_ids: messageData.recipient_ids.map(id => parseInt(id)), // Ensure IDs are integers
           group_name: messageData.group_name || `Group with ${messageData.recipient_ids.length} members`
         };
         
+        console.log('Sending group message:', groupMessageData);
         const response = await api.post('/messages/', groupMessageData);
         return { success: true, data: response.data };
-      } else {
-        // Regular direct message
-        const response = await api.post('/messages/', messageData);
+      } else if (messageData.recipient_id) {
+        // Regular direct message or support message
+        const directMessageData = {
+          content: messageData.content,
+          recipient_id: messageData.recipient_id === 'support' ? 'support' : parseInt(messageData.recipient_id)
+        };
+        
+        console.log('Sending direct message:', directMessageData);
+        const response = await api.post('/messages/', directMessageData);
         return { success: true, data: response.data };
+      } else {
+        return { 
+          success: false, 
+          error: 'Message must have either recipient_id or recipient_ids' 
+        };
       }
     } catch (error) {
+      console.error('Message send error:', error);
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Failed to send message' 
+        error: error.response?.data?.error || error.response?.data?.detail || 'Failed to send message' 
       };
     }
   },
